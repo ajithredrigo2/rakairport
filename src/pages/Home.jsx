@@ -447,41 +447,41 @@ export default function Home() {
             subtitle="Destinations Served from Ras Al Khaimah International Airport"
           />
         </div>
-        {/* Keep the moving track LTR even while the page is Arabic.  CSS
-            transforms follow the element's writing direction; without this,
-            the RTL track starts outside the viewport and leaves a large gap. */}
-        <div dir="ltr" className="marquee-pause relative space-y-7 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_5%,#000_95%,transparent)]">
+        {/* Anchor both tracks to the left edge in English and Arabic. */}
+        <div dir="ltr" className="mx-auto max-w-[3840px] space-y-7 [mask-image:linear-gradient(to_right,transparent,#000_5%,#000_95%,transparent)]">
           {[
             { items: destinations.slice(0, 7), anim: 'animate-marquee' },
             { items: destinations.slice(7), anim: 'animate-marquee-reverse' },
           ].map((row, ri) => (
-            <div key={ri} className={`flex w-max gap-7 ${row.anim}`}>
-              {/* Exactly two identical sets make the 50% transform land on the
-                  same visual frame, producing an uninterrupted loop. */}
-              {[...row.items, ...row.items].map(({ name, country, image }, i) => (
-                <div
-                  key={name + i}
-                  dir={language === 'ar' ? 'rtl' : 'ltr'}
-                  className="group relative h-[120px] w-[170px] flex-shrink-0 overflow-hidden rounded-2xl shadow-[0_18px_46px_rgba(15,39,64,0.18)] ring-1 ring-white/40 transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_24px_58px_rgba(19,120,212,0.34)]"
-                >
-                  <Img
-                    src={image}
-                    alt={tr(name)}
-                    w={460}
-                    h={240}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-brand-600 backdrop-blur">
-                    <Plane size={11} />{tr(" Direct")}</span>
-                  <div className="absolute inset-x-0 bottom-0 p-3.5">
-                    <div className="font-display text-[15px] font-semibold leading-tight text-white drop-shadow-sm">{tr(name)}</div>
-                    <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-white/75">
-                      <MapPin size={11} className="text-brand-300" /> {tr(country)}
+            <div key={ri} className="overflow-hidden motion-reduce:overflow-x-auto">
+              <div className={`flex w-max gap-7 pr-7 ${row.anim}`}>
+                {/* Four copies cover wide screens while each loop moves by one set. */}
+                {Array.from({ length: 4 }, () => row.items).flat().map(({ name, country, image }, i) => (
+                  <div
+                    key={name + i}
+                    aria-hidden={i >= row.items.length || undefined}
+                    dir={language === 'ar' ? 'rtl' : 'ltr'}
+                    className="group relative h-[120px] w-[170px] flex-shrink-0 overflow-hidden rounded-2xl shadow-[0_18px_46px_rgba(15,39,64,0.18)] ring-1 ring-white/40 transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_24px_58px_rgba(19,120,212,0.34)]"
+                  >
+                    <Img
+                      src={image}
+                      alt={tr(name)}
+                      w={460}
+                      h={240}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
+                    <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-brand-600 backdrop-blur">
+                      <Plane size={11} />{tr(" Direct")}</span>
+                    <div className="absolute inset-x-0 bottom-0 p-3.5">
+                      <div className="font-display text-[15px] font-semibold leading-tight text-white drop-shadow-sm">{tr(name)}</div>
+                      <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-white/75">
+                        <MapPin size={11} className="text-brand-300" /> {tr(country)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           ))}
         </div>
